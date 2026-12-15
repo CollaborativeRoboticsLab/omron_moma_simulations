@@ -150,6 +150,13 @@ def create_preview(context):
         base_drive.add_lidars(root, prefixed_frames=True)
     if camera:
         add_wrist_camera(root)
+    extension_nodes = []
+    extension_path = context.launch_configurations.get('simulation_extension', '')
+    if extension_path:
+        spec = importlib.util.spec_from_file_location('simulation_extension', extension_path)
+        extension = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(extension)
+        extension_nodes = extension.configure(root, context)
     description = ET.tostring(root, encoding='unicode')
     gazebo_root = copy.deepcopy(root)
     for visual in gazebo_root.findall('.//visual'):
@@ -174,7 +181,7 @@ def create_preview(context):
             'gui': LaunchConfiguration('gui'),
             'world': LaunchConfiguration('world'),
             'lidar': LaunchConfiguration('lidar'),
-            'render_sensors': LaunchConfiguration('camera'),
+            'render_sensors': 'true' if camera or extension_path else 'false',
             'docking': LaunchConfiguration('docking'),
             'dock_x': LaunchConfiguration('dock_x'),
             'dock_y': LaunchConfiguration('dock_y'),
@@ -212,6 +219,7 @@ def create_preview(context):
         nodes.extend(base_drive.drive_nodes())
     if lidar:
         nodes.extend(base_drive.lidar_nodes())
+    nodes.extend(extension_nodes)
     if camera:
         nodes.append(Node(package='ros_gz_bridge', executable='parameter_bridge', arguments=[
             '/camera/camera/color/image_raw@sensor_msgs/msg/Image[gz.msgs.Image',
@@ -245,6 +253,7 @@ def generate_launch_description():
         DeclareLaunchArgument('fixed_base_control', default_value='false', description='Enable fixed-base Gazebo arm control'),
         DeclareLaunchArgument('mobile_base_control', default_value='false', description='Enable experimental mobile base and arm control'),
         DeclareLaunchArgument('lidar', default_value='false', description='Enable experimental LD250 laser scans'),
+        DeclareLaunchArgument('simulation_extension', default_value='', description='Optional simulation extension module'),
         DeclareLaunchArgument('camera', default_value='false', description='Enable the soft gripper wrist camera'),
         DeclareLaunchArgument('docking', default_value='false', description='Enable the experimental simulated dock'),
         DeclareLaunchArgument('dock_x', default_value='0.0', description='Docked robot X position in world coordinates'),

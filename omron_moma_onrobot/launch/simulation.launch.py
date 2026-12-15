@@ -188,6 +188,13 @@ def create_preview(context):
         ET.SubElement(ET.SubElement(root, 'gazebo'), 'static').text = 'true'
     if lidar:
         base_drive.add_lidars(root, prefixed_frames=True)
+    extension_nodes = []
+    extension_path = context.launch_configurations.get('simulation_extension', '')
+    if extension_path:
+        spec = importlib.util.spec_from_file_location('simulation_extension', extension_path)
+        extension = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(extension)
+        extension_nodes = extension.configure(root, context)
     description = ET.tostring(root, encoding='unicode')
     gazebo_root = copy.deepcopy(root)
     for visual in gazebo_root.findall('.//visual'):
@@ -213,6 +220,7 @@ def create_preview(context):
             'world': LaunchConfiguration('world'),
             'contact_sensors': 'true' if contact_topics else 'false',
             'lidar': LaunchConfiguration('lidar'),
+            'render_sensors': 'true' if extension_path else 'false',
             'docking': LaunchConfiguration('docking'),
             'dock_x': LaunchConfiguration('dock_x'),
             'dock_y': LaunchConfiguration('dock_y'),
@@ -254,6 +262,7 @@ def create_preview(context):
         nodes.extend(base_drive.drive_nodes())
     if lidar:
         nodes.extend(base_drive.lidar_nodes())
+    nodes.extend(extension_nodes)
     if docking:
         nodes.extend(base_drive.docking_nodes('ld250_tm12x', dock_x, dock_y, dock_yaw))
     if contact_topics:
@@ -291,6 +300,7 @@ def generate_launch_description():
         DeclareLaunchArgument('fixed_base_control', default_value='false', description='Enable fixed-base Gazebo arm control'),
         DeclareLaunchArgument('mobile_base_control', default_value='false', description='Enable experimental mobile base and arm control'),
         DeclareLaunchArgument('lidar', default_value='false', description='Enable experimental LD250 laser scans'),
+        DeclareLaunchArgument('simulation_extension', default_value='', description='Optional simulation extension module'),
         DeclareLaunchArgument('docking', default_value='false', description='Enable the experimental simulated dock'),
         DeclareLaunchArgument('dock_x', default_value='0.0', description='Docked robot X position in world coordinates'),
         DeclareLaunchArgument('dock_y', default_value='0.0', description='Docked robot Y position in world coordinates'),
