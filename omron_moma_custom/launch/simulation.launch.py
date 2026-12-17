@@ -30,11 +30,11 @@ def add_wrist_camera(root):
     gazebo = ET.SubElement(root, 'gazebo', {'reference': 'camera_link'})
     sensor = ET.SubElement(gazebo, 'sensor', {'name': 'sim_wrist_color', 'type': 'camera'})
     ET.SubElement(sensor, 'pose').text = '0 0.015 0 0 0 0'
-    ET.SubElement(sensor, 'topic').text = '/camera/camera/color/image_raw'
+    ET.SubElement(sensor, 'topic').text = '/wrist_camera/color/image_raw'
     ET.SubElement(sensor, 'gz_frame_id').text = 'camera_color_optical_frame'
     ET.SubElement(sensor, 'update_rate').text = '15'
     camera = ET.SubElement(sensor, 'camera')
-    ET.SubElement(camera, 'camera_info_topic').text = '/camera/camera/color/camera_info'
+    ET.SubElement(camera, 'camera_info_topic').text = '/wrist_camera/color/camera_info'
     ET.SubElement(camera, 'horizontal_fov').text = '1.22173'
     image = ET.SubElement(camera, 'image')
     for name, value in (('width', '640'), ('height', '480'), ('format', 'R8G8B8')):
@@ -52,11 +52,11 @@ def add_wrist_camera(root):
     ET.SubElement(joint, 'child', {'link': 'camera_depth_optical_frame'})
     ET.SubElement(joint, 'origin', {'rpy': f'{-math.pi / 2} 0 {-math.pi / 2}'})
     sensor = ET.SubElement(gazebo, 'sensor', {'name': 'sim_wrist_depth', 'type': 'depth_camera'})
-    ET.SubElement(sensor, 'topic').text = '/camera/camera/depth/image_rect_raw'
+    ET.SubElement(sensor, 'topic').text = '/wrist_camera/depth/image_rect_raw'
     ET.SubElement(sensor, 'gz_frame_id').text = 'camera_depth_optical_frame'
     ET.SubElement(sensor, 'update_rate').text = '15'
     camera = ET.SubElement(sensor, 'camera')
-    ET.SubElement(camera, 'camera_info_topic').text = '/camera/camera/depth/camera_info'
+    ET.SubElement(camera, 'camera_info_topic').text = '/wrist_camera/depth/camera_info'
     ET.SubElement(camera, 'horizontal_fov').text = '1.51844'
     image = ET.SubElement(camera, 'image')
     for name, value in (('width', '640'), ('height', '480'), ('format', 'R8G8B8')):
@@ -222,14 +222,14 @@ def create_preview(context):
     nodes.extend(extension_nodes)
     if camera:
         nodes.append(Node(package='ros_gz_bridge', executable='parameter_bridge', arguments=[
-            '/camera/camera/color/image_raw@sensor_msgs/msg/Image[gz.msgs.Image',
-            '/camera/camera/color/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
-            '/camera/camera/depth/image_rect_raw@sensor_msgs/msg/Image[gz.msgs.Image',
-            '/camera/camera/depth/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
+            '/wrist_camera/color/image_raw@sensor_msgs/msg/Image[gz.msgs.Image',
+            '/wrist_camera/color/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
+            '/wrist_camera/depth/image_rect_raw@sensor_msgs/msg/Image[gz.msgs.Image',
+            '/wrist_camera/depth/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
         ], output='screen'))
         nodes.append(Node(package='ros_gz_bridge', executable='parameter_bridge', arguments=[
-            '/camera/camera/depth/image_rect_raw/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked',
-        ], remappings=[('/camera/camera/depth/image_rect_raw/points', '/camera/camera/depth/points')],
+            '/wrist_camera/depth/image_rect_raw/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked',
+        ], remappings=[('/wrist_camera/depth/image_rect_raw/points', '/wrist_camera/depth/points')],
             parameters=[{'override_frame_id': 'camera_depth_frame'}],
             output='screen'))
     if docking:

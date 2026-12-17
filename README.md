@@ -163,9 +163,9 @@ ros2 launch omron_moma_custom simulation.launch.py gripper:=soft_two_fingers fix
 `camera:=true` also works with `mobile_base_control:=true` and may be combined
 with `lidar:=true`. The camera is attached to the D435 wrist mount and publishes:
 
-- `/camera/camera/color/image_raw` and `/camera/camera/color/camera_info`
-- `/camera/camera/depth/image_rect_raw` and `/camera/camera/depth/camera_info`
-- `/camera/camera/depth/points`
+- `/wrist_camera/color/image_raw` and `/wrist_camera/color/camera_info`
+- `/wrist_camera/depth/image_rect_raw` and `/wrist_camera/depth/camera_info`
+- `/wrist_camera/depth/points`
 
 Color images use `rgb8`; depth images use `32FC1` in meters. Images and camera
 info use the corresponding `camera_color_optical_frame` and
