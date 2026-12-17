@@ -306,7 +306,7 @@ def generate_launch_description():
         DeclareLaunchArgument('dock_y', default_value='0.0', description='Docked robot Y position in world coordinates'),
         DeclareLaunchArgument('dock_yaw', default_value='0.0', description='Docked robot yaw in radians'),
             DeclareLaunchArgument('mount_xyz', default_value='0 0 0'),
-            DeclareLaunchArgument('mount_rpy', default_value='0 0 0'),
+            DeclareLaunchArgument('mount_rpy', default_value='0 0 1.57079632679'),
             DeclareLaunchArgument('tcp_xyz', default_value='0 0 0'),
             DeclareLaunchArgument('tcp_rpy', default_value='0 0 0'),
         DeclareLaunchArgument('x', default_value='0.0', description='Spawn X position in meters'),

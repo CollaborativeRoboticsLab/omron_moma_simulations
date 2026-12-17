@@ -33,7 +33,7 @@ def build_moveit_parameters(gripper, mappings=None):
         tm_share = get_package_share_directory('tm12x_moveit_config')
         description_share = get_package_share_directory('grasping_description_onrobot_omron_moma')
         model = f'ld250_tm12x_{gripper}'
-        mappings = mappings or {'mount_xyz': '0 0 0', 'mount_rpy': '0 0 0',
+        mappings = mappings or {'mount_xyz': '0 0 0', 'mount_rpy': '0 0 1.57079632679',
                     'tcp_xyz': '0 0 0', 'tcp_rpy': '0 0 0'}
         config = (
             MoveItConfigsBuilder(model, package_name='ld250_tm12x_onrobot_moveit_config')
@@ -104,7 +104,7 @@ def generate_launch_description():
         DeclareLaunchArgument('gripper', default_value='rg2', choices=['none', 'rg2', 'rg6', 'vgc10']),
         DeclareLaunchArgument('lidar', default_value='false'),
         DeclareLaunchArgument('mount_xyz', default_value='0 0 0'),
-        DeclareLaunchArgument('mount_rpy', default_value='0 0 0'),
+        DeclareLaunchArgument('mount_rpy', default_value='0 0 1.57079632679'),
         DeclareLaunchArgument('tcp_xyz', default_value='0 0 0'),
         DeclareLaunchArgument('tcp_rpy', default_value='0 0 0'),
         DeclareLaunchArgument('rviz', default_value='true'),
